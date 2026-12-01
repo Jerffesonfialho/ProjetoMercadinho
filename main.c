@@ -4,7 +4,7 @@
 #include <time.h>
 
 #define MAX_PRODUTOS 100
-#define NOME_ARQUIVO "estoque.bin"
+#define NOME_ARQUIVO "estoque.txt"
 #define CAP_MAX_ALMOXARIFADO 1000
 #define CAP_MAX_GONDOLA 300
 
@@ -108,6 +108,7 @@ void cadastrarProduto(Produto estoque[], int *total) {
 
     estoque[*total] = p;
     (*total)++;
+    salvarArquivo(estoque, *total);
     printf("\nProduto registrado no Almoxarifado com sucesso!\n");
 }
 
@@ -234,6 +235,7 @@ void transferirParaGondola(Produto estoque[], int total) {
                     printf("Defina o Preco de Venda: R$ ");
                     scanf("%f", &estoque[i].precoVenda);
                 }
+                salvarArquivo(estoque, total);
                 printf("Transferencia concluida!\n");
             } else {
                 printf("Quantidade invalida!\n");
@@ -281,6 +283,7 @@ void menuDarBaixa(Produto estoque[], int total) {
             fgets(estoque[i].dataSaida, sizeof(estoque[i].dataSaida), stdin);
             estoque[i].dataSaida[strcspn(estoque[i].dataSaida, "\n")] = '\0';
 
+            salvarArquivo(estoque, total);
             printf("Baixa registrada com sucesso!\n");
             return;
         }
@@ -289,22 +292,64 @@ void menuDarBaixa(Produto estoque[], int total) {
 }
 
 void salvarArquivo(const Produto estoque[], int total) {
-    FILE *arquivo = fopen(NOME_ARQUIVO, "wb");
-    if (arquivo != NULL) {
-        fwrite(&total, sizeof(int), 1, arquivo);
-        fwrite(estoque, sizeof(Produto), total, arquivo);
-        fclose(arquivo);
+    FILE *arquivo = fopen(NOME_ARQUIVO, "w");
+    if (arquivo == NULL) {
+        printf("\nErro ao abrir o arquivo para salvar!\n");
+        return;
     }
+    for (int i = 0; i < total; i++) {
+        fprintf(arquivo, "%d;%s;%s;%s;%s;%s;%s;%d;%d;%d;%d;%d;%d;%.2f;%.2f\n",
+                estoque[i].id,
+                estoque[i].nome,
+                estoque[i].lote,
+                estoque[i].validade,
+                estoque[i].dataEntrada,
+                estoque[i].dataGondola,
+                estoque[i].dataSaida,
+                estoque[i].qtdAlmoxarifado,
+                estoque[i].qtdGondola,
+                estoque[i].qtdVendida,
+                estoque[i].qtdAvariada,
+                estoque[i].qtdRecall,
+                estoque[i].qtdDevolvida,
+                estoque[i].precoCusto,
+                estoque[i].precoVenda);
+    }
+
+    fclose(arquivo);
 }
 
 int carregarArquivo(Produto estoque[]) {
-    FILE *arquivo = fopen(NOME_ARQUIVO, "rb");
-    int total = 0;
-    if (arquivo != NULL) {
-        fread(&total, sizeof(int), 1, arquivo);
-        fread(estoque, sizeof(Produto), total, arquivo);
-        fclose(arquivo);
+    FILE *arquivo = fopen(NOME_ARQUIVO, "r");
+    if (arquivo == NULL) {
+        return 0;
     }
+
+    int total = 0;
+    char linha[256];
+
+    while (total < MAX_PRODUTOS && fgets(linha, sizeof(linha), arquivo) != NULL) {
+        if (sscanf(linha, "%d;%49[^;];%19[^;];%10[^;];%10[^;];%10[^;];%10[^;];%d;%d;%d;%d;%d;%d;%f;%f",
+                   &estoque[total].id,
+                   estoque[total].nome,
+                   estoque[total].lote,
+                   estoque[total].validade,
+                   estoque[total].dataEntrada,
+                   estoque[total].dataGondola,
+                   estoque[total].dataSaida,
+                   &estoque[total].qtdAlmoxarifado,
+                   &estoque[total].qtdGondola,
+                   &estoque[total].qtdVendida,
+                   &estoque[total].qtdAvariada,
+                   &estoque[total].qtdRecall,
+                   &estoque[total].qtdDevolvida,
+                   &estoque[total].precoCusto,
+                   &estoque[total].precoVenda) == 15) {
+            total++;
+        }
+    }
+
+    fclose(arquivo);
     return total;
 }
 
