@@ -302,8 +302,24 @@ void salvarArquivo(const Produto estoque[], int total) {
         printf("\nErro ao abrir o arquivo para salvar!\n");
         return;
     }
+
     for (int i = 0; i < total; i++) {
-        fprintf(arquivo, "%d;%s;%s;%s;%s;%s;%s;%d;%d;%d;%d;%d;%d;%.2f;%.2f\n",
+        fprintf(arquivo,
+                "{Id: %d;\n"
+                "Nome: %s;\n"
+                "Lote: %s;\n"
+                "Validade: %s;\n"
+                "Entrada: %s;\n"
+                "Gondola: %s;\n"
+                "Saida: %s;\n"
+                "Almoxarifado: %d;\n"
+                "Qtd_Gondola: %d;\n"
+                "Vendida: %d;\n"
+                "Avariada: %d;\n"
+                "Recall: %d;\n"
+                "Devolvida: %d;\n"
+                "Preco_Custo: %.2f;\n"
+                "Preco_Venda: %.2f;}\n\n",
                 estoque[i].id,
                 estoque[i].nome,
                 estoque[i].lote,
@@ -331,27 +347,40 @@ int carregarArquivo(Produto estoque[]) {
     }
 
     int total = 0;
-    char linha[512];
 
-    while (total < MAX_PRODUTOS && fgets(linha, sizeof(linha), arquivo) != NULL) {
-        if (sscanf(linha, "%d;%49[^;];%19[^;];%19[^;];%19[^;];%19[^;];%19[^;];%d;%d;%d;%d;%d;%d;%f;%f",
-                   &estoque[total].id,
-                   estoque[total].nome,
-                   estoque[total].lote,
-                   estoque[total].validade,
-                   estoque[total].dataEntrada,
-                   estoque[total].dataGondola,
-                   estoque[total].dataSaida,
-                   &estoque[total].qtdAlmoxarifado,
-                   &estoque[total].qtdGondola,
-                   &estoque[total].qtdVendida,
-                   &estoque[total].qtdAvariada,
-                   &estoque[total].qtdRecall,
-                   &estoque[total].qtdDevolvida,
-                   &estoque[total].precoCusto,
-                   &estoque[total].precoVenda) == 15) {
-            total++;
-        }
+    while (total < MAX_PRODUTOS &&
+           fscanf(arquivo,
+                  " {Id: %d;"
+                  " Nome: %49[^;];"
+                  " Lote: %19[^;];"
+                  " Validade: %19[^;];"
+                  " Entrada: %19[^;];"
+                  " Gondola: %19[^;];"
+                  " Saida: %19[^;];"
+                  " Almoxarifado: %d;"
+                  " Qtd_Gondola: %d;"
+                  " Vendida: %d;"
+                  " Avariada: %d;"
+                  " Recall: %d;"
+                  " Devolvida: %d;"
+                  " Preco_Custo: %f;"
+                  " Preco_Venda: %f;}",
+                  &estoque[total].id,
+                  estoque[total].nome,
+                  estoque[total].lote,
+                  estoque[total].validade,
+                  estoque[total].dataEntrada,
+                  estoque[total].dataGondola,
+                  estoque[total].dataSaida,
+                  &estoque[total].qtdAlmoxarifado,
+                  &estoque[total].qtdGondola,
+                  &estoque[total].qtdVendida,
+                  &estoque[total].qtdAvariada,
+                  &estoque[total].qtdRecall,
+                  &estoque[total].qtdDevolvida,
+                  &estoque[total].precoCusto,
+                  &estoque[total].precoVenda) == 15) {
+        total++;
     }
 
     fclose(arquivo);

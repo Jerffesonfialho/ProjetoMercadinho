@@ -1,2 +1,32 @@
-1;Arroz;100;10/10/2027;30/11/2026;Nao enviado;Sem saida;50;0;0;0;0;0;5.00;0.00
-2;Feijao;200;12/12/2029;30/11/2026;Nao enviado;Sem saida;30;0;0;0;0;0;3.00;0.00
+{Id: 1;
+Nome: Arroz;
+Lote: 100;
+Validade: 10/10/2027;
+Entrada: 30/11/2026;
+Gondola: Nao enviado;
+Saida: Sem saida;
+Almoxarifado: 50;
+Qtd_Gondola: 0;
+Vendida: 0;
+Avariada: 0;
+Recall: 0;
+Devolvida: 0;
+Preco_Custo: 5.00;
+Preco_Venda: 0.00;}
+
+{Id: 2;
+Nome: Feijao;
+Lote: 200;
+Validade: 10/12/2028;
+Entrada: 30/11/2026;
+Gondola: Nao enviado;
+Saida: Sem saida;
+Almoxarifado: 30;
+Qtd_Gondola: 0;
+Vendida: 0;
+Avariada: 0;
+Recall: 0;
+Devolvida: 0;
+Preco_Custo: 3.00;
+Preco_Venda: 0.00;}
+
