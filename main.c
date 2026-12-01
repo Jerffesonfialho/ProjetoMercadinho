@@ -13,10 +13,10 @@ typedef struct {
     char nome[50];
     char lote[20];
 
-    char validade[11];
-    char dataEntrada[11];
-    char dataGondola[11];
-    char dataSaida[11];
+    char validade[20];
+    char dataEntrada[20];
+    char dataGondola[20];
+    char dataSaida[20];
 
     int qtdAlmoxarifado;
     int qtdGondola;
@@ -41,6 +41,7 @@ void calcularEspacos(const Produto estoque[], int total);
 void consultarPorLote(const Produto estoque[], int total);
 void relatorioVencimentos(const Produto estoque[], int total);
 int calcularDiasVencimento(const char *dataValidade);
+void obterDataAtual(char *destino, size_t tamanho);
 
 int main() {
     Produto estoque[MAX_PRODUTOS];
@@ -75,6 +76,11 @@ int main() {
 
     return 0;
 }
+void obterDataAtual(char *destino, size_t tamanho) {
+    time_t agora = time(NULL);
+    struct tm *dataLocal = localtime(&agora);
+    strftime(destino, tamanho, "%d/%m/%Y", dataLocal);
+}
 void cadastrarProduto(Produto estoque[], int *total) {
     if (*total >= MAX_PRODUTOS) {
         printf("\nCapacidade maxima de registros atingida!\n");
@@ -94,8 +100,7 @@ void cadastrarProduto(Produto estoque[], int *total) {
     printf("Data de Validade (DD/MM/AAAA): ");
     fgets(p.validade, sizeof(p.validade), stdin); p.validade[strcspn(p.validade, "\n")] = '\0';
 
-    printf("Data de Entrada (DD/MM/AAAA): ");
-    fgets(p.dataEntrada, sizeof(p.dataEntrada), stdin); p.dataEntrada[strcspn(p.dataEntrada, "\n")] = '\0';
+    obterDataAtual(p.dataEntrada, sizeof(p.dataEntrada));
 
     printf("Quantidade que entra no Almoxarifado: ");
     scanf("%d", &p.qtdAlmoxarifado);
@@ -197,7 +202,7 @@ void relatorioVencimentos(const Produto estoque[], int total) {
 
 int calcularDiasVencimento(const char *dataValidade) {
     int dia, mes, ano;
-    sscanf(dataValidade, "%d/%d/%d", &dia, &mes, &ano);
+    if (sscanf(dataValidade, "%d/%d/%d", &dia, &mes, &ano) != 3) return 0;
 
     struct tm vencimento = {0};
     vencimento.tm_mday = dia;
@@ -208,7 +213,7 @@ int calcularDiasVencimento(const char *dataValidade) {
     time_t tempoAtual = time(NULL);
 
     double diffSegundos = difftime(tempoVencimento, tempoAtual);
-    return diffSegundos / (60 * 60 * 24);
+    return (int)(diffSegundos / (60 * 60 * 24));
 }
 
 void transferirParaGondola(Produto estoque[], int total) {
@@ -326,10 +331,10 @@ int carregarArquivo(Produto estoque[]) {
     }
 
     int total = 0;
-    char linha[256];
+    char linha[512];
 
     while (total < MAX_PRODUTOS && fgets(linha, sizeof(linha), arquivo) != NULL) {
-        if (sscanf(linha, "%d;%49[^;];%19[^;];%10[^;];%10[^;];%10[^;];%10[^;];%d;%d;%d;%d;%d;%d;%f;%f",
+        if (sscanf(linha, "%d;%49[^;];%19[^;];%19[^;];%19[^;];%19[^;];%19[^;];%d;%d;%d;%d;%d;%d;%f;%f",
                    &estoque[total].id,
                    estoque[total].nome,
                    estoque[total].lote,
