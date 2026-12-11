@@ -93,14 +93,23 @@ void cadastrarProduto(Produto estoque[], int *total) {
     p.id = *total + 1;
 
     printf("\n--- CADASTRAR NOVO PRODUTO ---\n");
-    printf("Nome: ");
-    fgets(p.nome, sizeof(p.nome), stdin); p.nome[strcspn(p.nome, "\n")] = '\0';
+    do {
+        printf("Nome: ");
+        fgets(p.nome, sizeof(p.nome), stdin);
+        p.nome[strcspn(p.nome, "\n")] = '\0';
+    } while (strlen(p.nome) == 0);
 
-    printf("Lote: ");
-    fgets(p.lote, sizeof(p.lote), stdin); p.lote[strcspn(p.lote, "\n")] = '\0';
+    do {
+        printf("Lote: ");
+        fgets(p.lote, sizeof(p.lote), stdin);
+        p.lote[strcspn(p.lote, "\n")] = '\0';
+    } while (strlen(p.lote) == 0);
 
     printf("Data de Validade (DD/MM/AAAA): ");
-    fgets(p.validade, sizeof(p.validade), stdin); p.validade[strcspn(p.validade, "\n")] = '\0';
+    do {
+        fgets(p.validade, sizeof(p.validade), stdin);
+        p.validade[strcspn(p.validade, "\n")] = '\0';
+    } while (strlen(p.validade) == 0);
 
     obterDataAtual(p.dataEntrada, sizeof(p.dataEntrada));
 
@@ -225,10 +234,12 @@ void transferirParaGondola(Produto estoque[], int total) {
 
     for (int i = 0; i < total; i++) {
         if (estoque[i].id == idBusca) {
-            printf("Quantidade disponivel no Almoxarifado: %d\n", estoque[i].qtdAlmoxarifado);
-            printf("Quantas unidades vao para a Gondola? ");
-            scanf("%d", &qtd);
-            getchar();
+            do {
+                printf("Quantidade disponivel no Almoxarifado: %d\n", estoque[i].qtdAlmoxarifado);
+                printf("Quantas unidades vao para a Gondola? ");
+                scanf("%d", &qtd);
+                getchar();
+            } while (qtd <= 0 || qtd > estoque[i].qtdAlmoxarifado);
 
             if (qtd <= estoque[i].qtdAlmoxarifado && qtd > 0) {
                 estoque[i].qtdAlmoxarifado -= qtd;
@@ -275,10 +286,17 @@ void menuDarBaixa(Produto estoque[], int total) {
 
             int *origem = (local == 1) ? &estoque[i].qtdAlmoxarifado : &estoque[i].qtdGondola;
 
-            if (qtd > *origem) {
-                printf("Erro: Quantidade insuficiente no local escolhido.\n");
+            if (origem == 0) {
+                printf("Nao ha itens no local escolhido.\n");
                 return;
             }
+            while (qtd > *origem) {
+                    printf("Erro: Quantidade insuficiente no local escolhido.\n");
+                    printf("Quantidade disponivel: %d\n", *origem);
+                    printf("Quantidade: ");
+                    scanf("%d", &qtd);
+                    getchar();
+                };
 
             *origem -= qtd;
             if (opBaixa == 1) estoque[i].qtdVendida += qtd;
